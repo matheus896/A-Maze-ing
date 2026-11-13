@@ -10,7 +10,7 @@ all: run
 install:
 	$(PYTHON) -m pip install --upgrade pip
 	$(PYTHON) -m pip install -e .
-	$(PYTHON) -m pip install build pytest flake8 mypy
+	$(PYTHON) -m pip install build flake8 mypy
 
 run:
 	$(PYTHON) $(ENTRY_POINT) $(CONFIG)
@@ -20,6 +20,7 @@ debug:
 
 build:
 	$(PYTHON) -m build
+	cp dist/mazegen-*.whl dist/mazegen-*.tar.gz .
 
 clean:
 	rm -rf build dist *.egg-info .mypy_cache .pytest_cache

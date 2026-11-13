@@ -19,6 +19,9 @@ be reused by a later project. The application around it (`a_maze_ing.py`,
 `config.py`, `menu.py`, `color.py`) handles the config file, the output file,
 and the terminal menu.
 
+For implementation details, internal invariants, and algorithm notes, see the
+[developer guide](README_DEV.md).
+
 ## Current status
 
 Implemented and validated end to end for both modes:
@@ -40,10 +43,8 @@ Implemented and validated end to end for both modes:
 - Hexadecimal output file with the entry, exit, and path footer.
 - Terminal ASCII rendering with the entry, exit, path, and `42` cells, plus a
   menu to regenerate, show or hide the path, change wall colours, and quit.
-- `maze_analyzer.py` reports `PERFECT maze` with `PERFECT=True` and
-  `Pac-Man-USABLE` (bonus grade, no real dead-end) with `PERFECT=False`.
-- All 34 tests pass; `make lint` runs `flake8` and `mypy` with the flags from
-  the subject, and the `Makefile` exposes the required targets.
+- `make lint` runs `flake8` and `mypy` with the flags from the subject, and the
+  `Makefile` exposes the required targets.
 
 ## Instructions
 
@@ -56,8 +57,7 @@ make install
 ```
 
 `make install` upgrades `pip` and installs the package plus build and development
-tools (`build`, `pytest`, `flake8`, `mypy`). The module itself has no
-runtime dependency.
+tools (`build`, `flake8`, `mypy`). The module itself has no runtime dependency.
 
 Run the program with the config file as the only argument:
 
@@ -70,22 +70,6 @@ used, and opens the terminal menu. The `Makefile` also has `debug` (runs the
 program under `pdb`), `clean` (removes `__pycache__` and the tool caches),
 `lint` and `lint-strict` (the `flake8` and `mypy` commands from the subject).
 
-Check a generated file with the analyzer supplied with the subject:
-
-```bash
-python3 maze_analyzer.py maze.txt
-```
-
-Run the tests:
-
-```bash
-python3 -m pytest
-```
-
-The suite has 34 tests covering the config parser, the graph helper, the
-generator in both modes, the solver, the serializer, the `42` mask, and the
-CLI.
-
 To rebuild the distributable wheel and source archive from the repository
 sources, run:
 
@@ -93,8 +77,8 @@ sources, run:
 make build
 ```
 
-The generated files are placed in `dist/`; the submitted copies of
-`mazegen-*.whl` and `mazegen-*.tar.gz` are kept at the repository root.
+The build is written to `dist/`, and `make build` copies the wheel and source
+archive to the repository root for submission.
 
 ## Configuration file
 
@@ -228,11 +212,9 @@ students built two separate generators at the start and paid for it in a merge,
 and a coordinate swap between the internal `(row, column)` order and the `x,y`
 footer cost debugging time because it failed silently.
 
-Tools used: Python 3.10+, `venv`, pytest, Git and GitHub, the supplied
-`maze_analyzer.py`, and AI assistance described below.
-
-The commit-by-commit development history and the reasons for the main changes
-are recorded in [RELEASE.md](RELEASE.md).
+Tools used: Python 3.10+, `venv`, pytest, Git and GitHub, the analyzer supplied
+with the subject (used during development, not included here), and AI
+assistance described below.
 
 ## Resources
 
@@ -247,7 +229,6 @@ Classic references:
 - [pytest documentation](https://docs.pytest.org/en/stable/).
 - [flake8 documentation](https://flake8.pycqa.org/en/latest/).
 - [mypy documentation](https://mypy.readthedocs.io/en/stable/).
-- `maze_analyzer.py`, the local oracle supplied with the subject.
 
 How AI was used: AI supported subject analysis and slice planning, explanations
 of the algorithms from first principles, validation of algorithm approaches
