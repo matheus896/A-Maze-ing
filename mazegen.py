@@ -50,7 +50,8 @@ class MazeGenerator:
 
         A perfect maze (spanning tree) when ``perfect`` is true. Otherwise the
         tree gets braided and extra walls are opened until it has at least
-        ``MIN_LOOPS`` independent routes.
+        ``MIN_LOOPS`` independent routes. Raise ``ValueError`` when that
+        minimum cannot be reached on the requested grid.
         """
         self._reset_grid()
         self.blocked = self._mask_42() if self.draw_42 else set()
@@ -58,6 +59,11 @@ class MazeGenerator:
         if not self.perfect:
             self._braid()
             self._add_loops(MIN_LOOPS)
+            if self._loops() < MIN_LOOPS:
+                raise ValueError(
+                    f"Pac-Man mode needs at least {MIN_LOOPS} independent "
+                    "routes; this maze is too small"
+                )
         return self.grid
 
     def _mask_42(self) -> set[tuple[int, int]]:

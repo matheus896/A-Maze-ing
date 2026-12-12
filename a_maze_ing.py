@@ -94,6 +94,10 @@ def main(argv: list[str]) -> int:
     except FileNotFoundError:
         print(f"Error: config file not found: {argv[1]}", file=sys.stderr)
         return 1
+    except UnicodeError:
+        print(f"Error: config file must be UTF-8 text: {argv[1]}",
+              file=sys.stderr)
+        return 1
     except (ConfigError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
