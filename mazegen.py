@@ -141,8 +141,49 @@ class MazeGenerator:
                 if (r, c) in self.blocked or self._passage_count(r, c) != 1:
                     continue
                 openable = self._openable_walls(r, c)
-                if openable:
-                    self._carve(r, c, self._rng.choice(openable))
+                safe = [side for side in openable
+                        if self._safe_to_open(r, c, side)]
+                if safe:
+                    self._carve(r, c, self._rng.choice(safe))
+
+    def _has_open_3x3(self) -> bool:
+        """Return whether a 3x3 block is fully open."""
+        for r in range(self.height - 2):
+            for c in range(self.width - 2):
+                cells = [(r + dr, c + dc)
+                         for dr in range(3) for dc in range(3)]
+                if any(cell in self.blocked for cell in cells):
+                    continue
+                for row, col in cells:
+                    if row + 1 < r + 3:
+                        if self.grid[row][col] & SOUTH:
+                            break
+                    if col + 1 < c + 3:
+                        if self.grid[row][col] & EAST:
+                            break
+                else:
+                    return True
+        return False
+
+    def _safe_to_open(self, r: int, c: int, side: int) -> bool:
+        """Check a wall opening without creating a 3x3 open block."""
+        dr, dc = 0, 0
+        if side == NORTH:
+            dr = -1
+        elif side == EAST:
+            dc = 1
+        elif side == SOUTH:
+            dr = 1
+        else:
+            dc = -1
+        nr, nc = r + dr, c + dc
+        old_source = self.grid[r][c]
+        old_neighbour = self.grid[nr][nc]
+        self._carve(r, c, side)
+        unsafe = self._has_open_3x3()
+        self.grid[r][c] = old_source
+        self.grid[nr][nc] = old_neighbour
+        return not unsafe
 
     def _loops(self) -> int:
         """Independent cycles: edges - nodes + 1 over the open cells."""
@@ -159,7 +200,8 @@ class MazeGenerator:
                      for r in range(self.height)
                      for c in range(self.width)
                      if (r, c) not in self.blocked
-                     for side in self._openable_walls(r, c)]
+                     for side in self._openable_walls(r, c)
+                     if self._safe_to_open(r, c, side)]
             if not walls:
                 return
             self._carve(*self._rng.choice(walls))

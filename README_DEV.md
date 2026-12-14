@@ -49,6 +49,30 @@ a_maze_ing.parse_config() ---> Config
 pacote reutilizável não depende do parser, do menu nem de arquivos da
 aplicação. O gerador usa somente a biblioteca padrão do Python.
 
+## Arquivos a entregar
+
+Na raiz do repositório Git devem permanecer os seguintes arquivos:
+
+| Arquivo | Finalidade |
+| --- | --- |
+| `a_maze_ing.py` | Ponto de entrada exigido pelo subject. |
+| `config.py` | Representação tipada da configuração já validada. |
+| `menu.py` | Renderização ASCII e interações do menu. |
+| `color.py` | Paleta ANSI das paredes do labirinto. |
+| `mazegen.py` | Módulo reutilizável de geração, resolução e saída. |
+| `config.txt` | Configuração padrão do projeto. |
+| `README.md` | Documentação principal exigida pelo subject. |
+| `LICENSE.md` | Licença que permite reutilização e redistribuição. |
+| `pyproject.toml` | Metadados e configuração do pacote `mazegen`. |
+| `Makefile` | Automação de instalação, execução, debug, limpeza e lint. |
+| `mazegen-*.tar.gz` | Artefato de distribuição do pacote. |
+| `mazegen-*.whl` | Wheel instalável do pacote. |
+
+Arquivos temporários, ambientes virtuais, caches e diretórios `build/` ou
+`dist/` não são entregáveis; use `make clean` para removê-los antes da
+submissão. Os dois artefatos `mazegen-*` devem ser reconstruídos a partir das
+fontes e deixados na raiz do repositório.
+
 ## Modelo de dados e coordenadas
 
 O grid é uma lista de `height` linhas, cada uma com `width` células:
@@ -135,6 +159,11 @@ limites.
 - `_add_loops(MIN_LOOPS)` abre paredes internas aleatórias até que a contagem
   de ciclos seja pelo menos `MIN_LOOPS`, atualmente 2. Se não houver mais
   paredes elegíveis, a rotina termina.
+- Antes de abrir qualquer parede nessas duas etapas, `_safe_to_open()` simula
+  a abertura e rejeita o candidato caso ela produza um bloco aberto `3x3`.
+  O bloco é considerado aberto somente quando todas as paredes internas entre
+  suas nove células estão abertas e nenhuma célula bloqueada pelo padrão
+  pertence ao bloco.
 
 O grau é calculado por `_passage_count()`. `_loops()` usa a relação de grafos
 `E - V + 1`, em que `E` é o número de passagens abertas (cada aresta contada
@@ -145,11 +174,9 @@ Abrir uma passagem não desconecta o grafo nem reduz o grau de nenhuma célula.
 Quando as extremidades já pertencem à mesma componente, cada nova passagem
 adiciona um ciclo independente.
 
-**Limite conhecido:** o gerador não tem uma verificação explícita da regra do
-subject que limita áreas abertas a 2x3 ou 3x2. `_braid()` e `_add_loops()`
-escolhem paredes elegíveis sem testar esse formato local. Se essa regra for
-avaliada para as saídas geradas, implemente uma validação local antes de
-aceitar cada abertura e teste várias sementes.
+Essa validação evita tanto um bloco `3x3` quanto áreas maiores que contenham
+um bloco `3x3` totalmente aberto. `2x3` e `3x2` continuam permitidas porque
+não formam todas as nove células internas abertas de um quadrado `3x3`.
 
 ## Solução e serialização
 

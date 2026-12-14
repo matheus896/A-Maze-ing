@@ -33,7 +33,8 @@ Implemented and validated end to end for both modes:
 - `PERFECT=True`: a perfect maze, one path between any two traversable cells.
 - `PERFECT=False`: a playable Pac-Man board. The tree is braided so no real
   dead-end is left, and interior walls are opened until there are at least two
-  independent routes.
+  independent routes. Every candidate wall opening is rejected if it would
+  create a fully open 3x3 block.
 - The reusable `mazegen` module is packaged as both a wheel and a source
   distribution in the repository root. Both artifacts were installed in clean
   virtual environments; the source distribution can be rebuilt from the
