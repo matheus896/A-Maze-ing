@@ -22,3 +22,6 @@ classifiers = [
 
 [tool.setuptools]
 py-modules = ["mazegen"]
+
+[tool.mypy]
+exclude = '(^|/)(\.venv|venv|env|env_test|build|dist)(/|$)'

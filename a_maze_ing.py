@@ -22,7 +22,7 @@ def parse_config(path: str) -> Config:
             if "=" not in line:
                 raise ConfigError(f"line {lineno}: expected KEY=VALUE")
             key, value = line.split("=", 1)
-            key, value = key.strip(), value.strip()
+            key, value = key.strip().upper(), value.strip()
             if not key or not value:
                 raise ConfigError(f"line {lineno}: expected KEY=VALUE")
             raw[key] = value
